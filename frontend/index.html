@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediCare Online Pharmacy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="brand" onclick="resetAllFilters()" style="cursor: pointer;" title="Back to home">
+      <div class="logo-icon" aria-hidden="true">💊</div>
+      <div>
+        <h1>MediCare Pharmacy</h1>
+        <span class="brand-tagline">Trusted Healthcare &amp; Medicines</span>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search medicines, generic ingredients, brands..." aria-label="Search medicines" autocomplete="off">
+      <ul id="suggestions" role="listbox" aria-label="Search suggestions"></ul>
+    </div>
+
+    <div class="header-actions">
+      <!-- Dark Mode Theme Toggle (Phase 6) -->
+      <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Switch between dark and light mode">
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+      </button>
+
+      <!-- Wishlist Button (Phase 6) -->
+      <button id="wishlist-btn" class="wishlist-toggle-btn" aria-label="View saved medicines">
+        <span class="wishlist-icon" aria-hidden="true">❤️</span>
+        <span class="wishlist-label">Wishlist</span>
+        <span id="wishlist-badge" class="wishlist-badge">0</span>
+      </button>
+
+      <!-- User Account Controls (Phase 2, 3 & 4) -->
+      <div id="auth-controls" class="auth-controls">
+        <button id="open-auth-btn" class="btn-auth" aria-label="Login or register">
+          <span aria-hidden="true">👤</span>
+          <span>Login / Register</span>
+        </button>
+        <div id="user-profile-menu" class="user-profile-menu" style="display: none;">
+          <span class="user-greeting">Hi, <strong id="user-name-display">User</strong></span>
+          <a href="admin.html" id="admin-badge" class="badge-role" style="display: none; text-decoration: none;" title="Go to Admin Dashboard">Admin Portal &rarr;</a>
+          <button id="my-orders-btn" class="btn-sm btn-outline-light" aria-label="View My Orders">📦 Orders</button>
+          <button id="my-rx-btn" class="btn-sm btn-outline-light" aria-label="Upload and view prescriptions">📋 Prescriptions</button>
+          <button id="logout-btn" class="btn-sm btn-outline-light" aria-label="Log out">Logout</button>
+        </div>
+      </div>
+
+      <!-- Shopping Cart Button -->
+      <button id="cart-btn" class="cart-toggle-btn" aria-label="View shopping cart">
+        <span class="cart-icon" aria-hidden="true">🛒</span>
+        <span class="cart-label">Cart</span>
+        <span id="cart-badge" class="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Modern Hero Banner with Symptom Search Chips (Phase 6) -->
+  <section class="hero-banner" aria-label="Pharmacy welcome banner">
+    <div class="hero-content">
+      <div class="hero-text">
+        <span class="hero-pill">✨ Certified &amp; Licensed Online Pharmacy</span>
+        <h2>Your Trusted Digital Healthcare Partner</h2>
+        <p>Order 100% genuine medicines, upload doctor prescriptions, and get express doorstep delivery with complete safety and privacy.</p>
+        
+        <!-- Symptom Quick Search Chips (Phase 6) -->
+        <div class="symptom-chips-wrap">
+          <span class="symptom-lead">Search by Symptom:</span>
+          <div class="symptom-chips">
+            <button type="button" class="symptom-chip" onclick="searchBySymptom('fever')">🌡️ Fever</button>
+            <button type="button" class="symptom-chip" onclick="searchBySymptom('headache')">🤕 Headache</button>
+            <button type="button" class="symptom-chip" onclick="searchBySymptom('cough')">😷 Cough &amp; Cold</button>
+            <button type="button" class="symptom-chip" onclick="searchBySymptom('acidity')">🔥 Acidity &amp; Gas</button>
+            <button type="button" class="symptom-chip" onclick="searchBySymptom('pain')">⚡ Body / Joint Pain</button>
+            <button type="button" class="symptom-chip" onclick="searchBySymptom('cut')">🩹 Cuts &amp; First Aid</button>
+            <button type="button" class="symptom-chip" onclick="searchBySymptom('skin')">✨ Skin Care</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust Badges -->
+      <div class="hero-features">
+        <div class="feature-card">
+          <span class="feature-icon">🛡️</span>
+          <div>
+            <strong>100% Genuine</strong>
+            <p>From licensed manufacturers</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">⚡</span>
+          <div>
+            <strong>Express Delivery</strong>
+            <p>Safe doorstep dispatch</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">👨‍⚕️</span>
+          <div>
+            <strong>Pharmacist Verified</strong>
+            <p>Strict prescription checks</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">💰</span>
+          <div>
+            <strong>Best Price Guaranteed</strong>
+            <p>Direct savings on all brands</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- Filter & Toolbar Area -->
+    <section class="toolbar-section" aria-label="Catalogue controls">
+      <div class="category-scroll-wrap">
+        <nav aria-label="Category Filter">
+          <div id="categories" class="chips"></div>
+        </nav>
+      </div>
+
+      <div class="filters-panel">
+        <div class="filter-group price-filter-group">
+          <span class="filter-label">Price (&#8377;):</span>
+          <input type="number" id="min-price" placeholder="Min" min="0" step="10" class="price-input" aria-label="Minimum price">
+          <span class="dash">&ndash;</span>
+          <input type="number" id="max-price" placeholder="Max" min="0" step="10" class="price-input" aria-label="Maximum price">
+          <button type="button" id="apply-price-btn" class="btn-sm">Apply</button>
+        </div>
+
+        <div class="filter-group toggle-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="filter-stock">
+            <span>In stock only</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="filter-rx">
+            <span>Prescription only (Rx)</span>
+          </label>
+        </div>
+
+        <div class="filter-group sort-group">
+          <label for="sort" class="sort-label">Sort:</label>
+          <select id="sort" aria-label="Sort medicines">
+            <option value="name">Name (A-Z)</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+          </select>
+          <button type="button" id="reset-filters-btn" class="btn-sm btn-outline">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Filters Summary & Count -->
+    <div class="status-bar">
+      <p id="count" aria-live="polite" class="result-count"></p>
+    </div>
+
+    <!-- Medicine Cards Grid -->
+    <section id="grid" class="grid" aria-label="Medicine Catalog"></section>
+
+    <!-- Pagination -->
+    <nav id="pager" class="pager" aria-label="Pagination"></nav>
+  </main>
+
+  <!-- Medicine Detail Modal (FR-7 + Similar Medicines) -->
+  <dialog id="detail-modal" class="modal" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close-btn" aria-label="Close details">&times;</button>
+      <div id="modal-content">
+        <!-- Injected via app.js -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Authentication Modal (Phase 2) -->
+  <dialog id="auth-modal" class="modal auth-modal" aria-labelledby="auth-modal-title">
+    <div class="modal-card auth-modal-card">
+      <button id="auth-modal-close" class="modal-close-btn" aria-label="Close authentication">&times;</button>
+      
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+        <button type="button" id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" onsubmit="handleLoginSubmit(event)">
+        <h2 id="auth-modal-title" class="auth-title">Welcome Back</h2>
+        <p class="auth-subtitle">Sign in to sync your cart, place orders and track delivery.</p>
+        
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="name@example.com" autocomplete="email">
+        </div>
+        
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password">
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn-primary auth-submit-btn">Sign In</button>
+        
+        <div class="auth-footer-prompt">
+          <span>Don't have an account?</span>
+          <button type="button" class="btn-link" onclick="switchAuthTab('register')">Register here</button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form" style="display: none;" onsubmit="handleRegisterSubmit(event)">
+        <h2 class="auth-title">Create MediCare Account</h2>
+        <p class="auth-subtitle">Register to manage orders and fast-track checkout.</p>
+        
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="e.g. Rahul Sharma" autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="name@example.com" autocomplete="email">
+        </div>
+        
+        <div class="form-group">
+          <label for="reg-password">Password (min 6 characters)</label>
+          <input type="password" id="reg-password" minlength="6" required placeholder="Create a strong password" autocomplete="new-password">
+        </div>
+
+        <button type="submit" id="register-submit-btn" class="btn-primary auth-submit-btn">Create Account</button>
+        
+        <div class="auth-footer-prompt">
+          <span>Already registered?</span>
+          <button type="button" class="btn-link" onclick="switchAuthTab('login')">Sign in here</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Slide-out Shopping Cart Drawer -->
+  <div id="cart-backdrop" class="cart-backdrop" aria-hidden="true"></div>
+  <aside id="cart-drawer" class="cart-drawer" aria-label="Shopping Cart Drawer" aria-hidden="true">
+    <div class="cart-header">
+      <h2>Shopping Cart</h2>
+      <button id="cart-close" class="cart-close-btn" aria-label="Close cart">&times;</button>
+    </div>
+
+    <!-- Rx Warning Banner in Cart -->
+    <div id="cart-rx-warning" class="cart-rx-banner" style="display: none;">
+      <span>⚠️ Cart contains prescription (Rx) medicines. An approved prescription is required for checkout.</span>
+      <button type="button" class="btn-link" onclick="openRxModal()" style="color: #92400e; font-weight: 700; margin-top: 4px;">Upload / Check Status &rarr;</button>
+    </div>
+
+    <div id="cart-items" class="cart-items-container">
+      <!-- Items dynamically populated via app.js -->
+    </div>
+
+    <div class="cart-footer">
+      <div class="cart-subtotal-row">
+        <span>Subtotal</span>
+        <span id="cart-subtotal" class="cart-subtotal-amount">&#8377;0.00</span>
+      </div>
+      <p class="cart-notice">Delivery charges and taxes calculated at checkout.</p>
+      <div class="cart-action-buttons">
+        <button id="clear-cart-btn" class="btn-secondary">Clear Cart</button>
+        <button id="checkout-btn" class="btn-primary" onclick="proceedToCheckout()">Proceed to Checkout</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Prescription Upload & Status Modal (Phase 4) -->
+  <dialog id="rx-modal" class="modal rx-modal" aria-labelledby="rx-modal-title">
+    <div class="modal-card rx-modal-card">
+      <button id="rx-modal-close" class="modal-close-btn" aria-label="Close prescription modal">&times;</button>
+      <div class="rx-modal-header">
+        <h2 id="rx-modal-title">📋 Prescription Management</h2>
+        <p class="muted">Upload your doctor's prescription for verification to order Rx-restricted medicines.</p>
+      </div>
+
+      <!-- Upload Form -->
+      <form id="rx-upload-form" class="rx-upload-form" onsubmit="handlePrescriptionUpload(event)">
+        <h3 class="rx-section-title">Upload New Prescription</h3>
+        <div class="form-group">
+          <label for="rx-file">Select Prescription File (JPG, PNG, PDF &mdash; Max 5 MB) *</label>
+          <input type="file" id="rx-file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required class="file-input">
+        </div>
+        <div class="form-group">
+          <label for="rx-note">Doctor Notes / Remarks (Optional)</label>
+          <input type="text" id="rx-note" placeholder="e.g. Dr. Verma's clinic, valid for 6 months">
+        </div>
+        <button type="submit" id="rx-upload-btn" class="btn-primary btn-upload-rx">Upload for Pharmacist Approval</button>
+      </form>
+
+      <!-- User's Existing Prescriptions List -->
+      <div class="rx-history-section">
+        <h3 class="rx-section-title">Your Uploaded Prescriptions</h3>
+        <div id="rx-list-container" class="rx-list-container">
+          <!-- Populated via app.js -->
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Checkout Modal (Phase 3) -->
+  <dialog id="checkout-modal" class="modal checkout-modal" aria-labelledby="checkout-title">
+    <div class="modal-card checkout-modal-card">
+      <button id="checkout-close" class="modal-close-btn" aria-label="Close checkout">&times;</button>
+      <h2 id="checkout-title" class="checkout-heading">Checkout &amp; Delivery</h2>
+
+      <div class="checkout-layout">
+        <!-- Delivery Address Form -->
+        <form id="checkout-form" class="checkout-address-form" onsubmit="handlePlaceOrder(event)">
+          <h3 class="checkout-subheading">1. Delivery Address</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ship-name">Full Name *</label>
+              <input type="text" id="ship-name" required placeholder="Recipient name">
+            </div>
+            <div class="form-group">
+              <label for="ship-phone">Contact Phone *</label>
+              <input type="tel" id="ship-phone" required placeholder="10-digit mobile number">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ship-addr1">Address Line 1 (Flat, House No, Building) *</label>
+            <input type="text" id="ship-addr1" required placeholder="Street and house number">
+          </div>
+
+          <div class="form-group">
+            <label for="ship-addr2">Address Line 2 (Area, Landmark)</label>
+            <input type="text" id="ship-addr2" placeholder="Nearby landmark or sector">
+          </div>
+
+          <div class="form-row form-row-3">
+            <div class="form-group">
+              <label for="ship-city">City *</label>
+              <input type="text" id="ship-city" required placeholder="City">
+            </div>
+            <div class="form-group">
+              <label for="ship-state">State *</label>
+              <input type="text" id="ship-state" required placeholder="State">
+            </div>
+            <div class="form-group">
+              <label for="ship-zip">Postal Code *</label>
+              <input type="text" id="ship-zip" required placeholder="PIN Code">
+            </div>
+          </div>
+
+          <h3 class="checkout-subheading" style="margin-top: 16px;">2. Payment Method</h3>
+          <div class="payment-method-box">
+            <label class="radio-label">
+              <input type="radio" name="payment_method" value="Cash on Delivery" checked>
+              <div>
+                <strong>Cash on Delivery (COD)</strong>
+                <p class="muted" style="margin: 2px 0 0; font-size: 0.8rem;">Pay cash or UPI directly upon delivery</p>
+              </div>
+            </label>
+          </div>
+
+          <button type="submit" id="place-order-btn" class="btn-primary place-order-submit-btn">Place Order (Cash on Delivery)</button>
+        </form>
+
+        <!-- Order Summary Side Card -->
+        <div class="checkout-summary-card">
+          <h3 class="checkout-subheading">Order Summary</h3>
+          <div id="checkout-summary-items" class="checkout-items-list">
+            <!-- Populated via app.js -->
+          </div>
+          <div class="checkout-breakdown">
+            <div class="summary-line">
+              <span>Items Total</span>
+              <span id="checkout-subtotal">&#8377;0.00</span>
+            </div>
+            <div class="summary-line">
+              <span>Standard Delivery</span>
+              <span class="text-free">FREE</span>
+            </div>
+            <div class="summary-line summary-total">
+              <span>Grand Total</span>
+              <span id="checkout-grand-total" class="price">&#8377;0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Order Confirmation Modal (Phase 3) -->
+  <dialog id="confirmation-modal" class="modal confirmation-modal" aria-labelledby="confirm-title">
+    <div class="modal-card confirmation-card">
+      <div class="confirm-icon-wrap" aria-hidden="true">🎉</div>
+      <h2 id="confirm-title">Order Confirmed!</h2>
+      <p class="confirm-subtitle">Thank you for your purchase. Your order has been placed successfully.</p>
+
+      <div class="confirm-details-box">
+        <div class="confirm-line">
+          <span>Order ID:</span>
+          <strong id="confirm-order-id">#0000</strong>
+        </div>
+        <div class="confirm-line">
+          <span>Estimated Delivery:</span>
+          <span>Within 24-48 Hours</span>
+        </div>
+        <div class="confirm-line">
+          <span>Payment:</span>
+          <span id="confirm-payment">Cash on Delivery</span>
+        </div>
+        <div class="confirm-line">
+          <span>Total Amount:</span>
+          <strong id="confirm-total" class="price">&#8377;0.00</strong>
+        </div>
+        <div class="confirm-line" style="border-top: 1px dashed #cbd5e1; padding-top: 8px; margin-top: 6px;">
+          <span>Delivery to:</span>
+          <span id="confirm-address" class="muted" style="text-align: right; max-width: 240px;">-</span>
+        </div>
+      </div>
+
+      <div class="confirm-actions">
+        <button type="button" class="btn-primary" onclick="closeConfirmationAndOpenOrders()">View My Orders</button>
+        <button type="button" class="btn-secondary" onclick="$('confirmation-modal').close()">Continue Shopping</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- My Orders Modal (Phase 3) -->
+  <dialog id="orders-modal" class="modal orders-modal" aria-labelledby="orders-title">
+    <div class="modal-card orders-modal-card">
+      <button id="orders-modal-close" class="modal-close-btn" aria-label="Close orders">&times;</button>
+      <div class="orders-header">
+        <h2 id="orders-title">📦 My Order History</h2>
+        <span class="muted">Track, manage and reorder your prescriptions and medicines</span>
+      </div>
+
+      <div id="orders-list-container" class="orders-list">
+        <!-- Injected via app.js -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Wishlist Modal (Phase 6) -->
+  <dialog id="wishlist-modal" class="modal wishlist-modal" aria-labelledby="wishlist-title">
+    <div class="modal-card wishlist-modal-card">
+      <button id="wishlist-modal-close" class="modal-close-btn" aria-label="Close wishlist">&times;</button>
+      <div class="wishlist-header">
+        <h2 id="wishlist-title">❤️ My Saved Medicines</h2>
+        <span class="muted">Medicines saved to your personal wishlist</span>
+      </div>
+
+      <div id="wishlist-list-container" class="wishlist-list">
+        <!-- Injected via app.js -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <footer>
+    <div class="footer-content">
+      <p><strong>MediCare Pharmacy</strong> &mdash; Licensed Online Medicine Catalogue.</p>
+      <p class="disclaimer">Disclaimer: This website provides general medical catalog information only and is not medical advice. Always consult a qualified doctor or licensed pharmacist before purchasing or consuming any medicine.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

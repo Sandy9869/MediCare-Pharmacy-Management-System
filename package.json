@@ -1,0 +1,11 @@
+{
+  "name": "medicare-online-pharmacy",
+  "version": "1.0.0",
+  "description": "MediCare Online Pharmacy - Full-Stack E-Commerce Application",
+  "scripts": {
+    "start": "node backend/server.js",
+    "seed": "node backend/seed.js",
+    "test": "npm --prefix backend test",
+    "test:suite": "node backend/test-suite.js"
+  }
+}

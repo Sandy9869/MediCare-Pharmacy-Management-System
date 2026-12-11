@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediCare - Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <!-- Chart.js from CDN for interactive analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="admin-body">
+  <!-- Admin Navigation Header -->
+  <header class="admin-header">
+    <div class="brand">
+      <div class="logo-icon" aria-hidden="true">💊</div>
+      <div>
+        <h1>MediCare Admin Portal</h1>
+        <span class="brand-tagline">Pharmacist &amp; Store Management System</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a href="index.html" class="btn-store-link" title="Return to public medicine catalogue">🛒 View Storefront</a>
+      <div class="user-profile-menu">
+        <span class="user-greeting">Pharmacist: <strong id="admin-user-name">Admin</strong></span>
+        <button id="admin-logout-btn" class="btn-sm btn-outline-light">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar" aria-label="Admin Navigation">
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" onclick="switchAdminTab('overview')">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" onclick="switchAdminTab('medicines')">
+          <span class="nav-icon" aria-hidden="true">💊</span>
+          <span>Medicines Inventory</span>
+        </button>
+        <button type="button" class="nav-item" onclick="switchAdminTab('orders')">
+          <span class="nav-icon" aria-hidden="true">📦</span>
+          <span>Orders Management</span>
+        </button>
+        <button type="button" class="nav-item" onclick="switchAdminTab('prescriptions')">
+          <span class="nav-icon" aria-hidden="true">📋</span>
+          <span>Prescription Verification</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <!-- 1. OVERVIEW TAB -->
+      <section id="tab-content-overview" class="tab-pane active">
+        <div class="pane-header">
+          <h2>Dashboard Analytics</h2>
+          <span class="muted">Live store metrics and real-time operations summary</span>
+        </div>
+
+        <!-- 5 KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card card-sales">
+            <div class="kpi-icon" aria-hidden="true">💰</div>
+            <div class="kpi-data">
+              <span class="kpi-label">Total Revenue</span>
+              <span id="kpi-sales" class="kpi-value">&#8377;0.00</span>
+            </div>
+          </div>
+
+          <div class="kpi-card card-orders">
+            <div class="kpi-icon" aria-hidden="true">📦</div>
+            <div class="kpi-data">
+              <span class="kpi-label">Orders Today</span>
+              <span id="kpi-orders-today" class="kpi-value">0</span>
+            </div>
+          </div>
+
+          <div class="kpi-card card-meds">
+            <div class="kpi-icon" aria-hidden="true">💊</div>
+            <div class="kpi-data">
+              <span class="kpi-label">Total Medicines</span>
+              <span id="kpi-meds" class="kpi-value">0</span>
+            </div>
+          </div>
+
+          <div class="kpi-card card-low-stock">
+            <div class="kpi-icon" aria-hidden="true">⚠️</div>
+            <div class="kpi-data">
+              <span class="kpi-label">Low Stock (&lt;10)</span>
+              <span id="kpi-low-stock" class="kpi-value text-danger">0</span>
+            </div>
+          </div>
+
+          <div class="kpi-card card-pending-rx">
+            <div class="kpi-icon" aria-hidden="true">📋</div>
+            <div class="kpi-data">
+              <span class="kpi-label">Pending Rx Review</span>
+              <span id="kpi-pending-rx" class="kpi-value text-warning">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Sales Trend (Last 7 Days)</h3>
+            <div class="chart-canvas-wrap">
+              <canvas id="salesChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <h3>Top 5 Selling Medicines</h3>
+            <div class="chart-canvas-wrap">
+              <canvas id="topSellingChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Low Stock Alert Table -->
+        <div class="admin-table-card" style="margin-top: 24px;">
+          <div class="table-card-header">
+            <h3>⚠️ Low Stock Alerts (Under 10 Units Available)</h3>
+            <span class="muted">Critical inventory requiring immediate vendor purchase</span>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Category</th>
+                  <th>Dosage</th>
+                  <th>Current Stock</th>
+                  <th>Price</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="low-stock-tbody">
+                <!-- Injected via admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MEDICINES INVENTORY TAB -->
+      <section id="tab-content-medicines" class="tab-pane" style="display: none;">
+        <div class="pane-header">
+          <div>
+            <h2>Medicine Catalogue Inventory</h2>
+            <span class="muted">Add, update prices, adjust stock levels, and manage prescriptions</span>
+          </div>
+          <button type="button" class="btn-primary" onclick="openMedicineModal()">➕ Add New Medicine</button>
+        </div>
+
+        <div class="admin-toolbar">
+          <input type="search" id="med-table-search" placeholder="Search medicines by name or generic ingredient..." class="admin-search-input">
+          <select id="med-table-cat" class="admin-select" aria-label="Filter by category">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+
+        <div class="admin-table-card">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Image</th>
+                  <th>Medicine Name</th>
+                  <th>Generic Active</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Rx</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="medicines-tbody">
+                <!-- Injected via admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ORDERS MANAGEMENT TAB -->
+      <section id="tab-content-orders" class="tab-pane" style="display: none;">
+        <div class="pane-header">
+          <div>
+            <h2>Customer Orders</h2>
+            <span class="muted">Process packing, shipping, delivery and review transactions</span>
+          </div>
+          <div class="status-filter-wrap">
+            <label for="order-status-filter" class="filter-label">Status Filter:</label>
+            <select id="order-status-filter" class="admin-select" onchange="loadAdminOrders()">
+              <option value="">All Statuses</option>
+              <option value="Placed">Placed</option>
+              <option value="Packed">Packed</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="admin-table-card">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Items &amp; Details</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th>Update Status</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody">
+                <!-- Injected via admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PRESCRIPTIONS TAB -->
+      <section id="tab-content-prescriptions" class="tab-pane" style="display: none;">
+        <div class="pane-header">
+          <div>
+            <h2>Prescription Verification Queue</h2>
+            <span class="muted">Review patient doctor prescriptions and approve Rx dispensing</span>
+          </div>
+          <div class="status-filter-wrap">
+            <label for="rx-status-filter" class="filter-label">Filter:</label>
+            <select id="rx-status-filter" class="admin-select" onchange="loadAdminPrescriptions()">
+              <option value="">All Prescriptions</option>
+              <option value="pending" selected>Pending Review</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="admin-table-card">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Rx ID</th>
+                  <th>Customer</th>
+                  <th>Date Uploaded</th>
+                  <th>Document</th>
+                  <th>Patient Notes</th>
+                  <th>Status</th>
+                  <th>Pharmacist Actions</th>
+                </tr>
+              </thead>
+              <tbody id="prescriptions-tbody">
+                <!-- Injected via admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Medicine Modal -->
+  <dialog id="med-modal" class="modal" aria-labelledby="med-modal-title">
+    <div class="modal-card">
+      <button id="med-modal-close" class="modal-close-btn" aria-label="Close modal">&times;</button>
+      <h2 id="med-modal-title">Add Medicine</h2>
+      
+      <form id="med-form" onsubmit="handleMedicineSubmit(event)">
+        <input type="hidden" id="med-id">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="med-name">Brand / Medicine Name *</label>
+            <input type="text" id="med-name" required placeholder="e.g. Crocin 500">
+          </div>
+          <div class="form-group">
+            <label for="med-generic">Generic Ingredient</label>
+            <input type="text" id="med-generic" placeholder="e.g. Paracetamol">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="med-cat">Category *</label>
+            <select id="med-cat" required class="admin-select" style="width: 100%;">
+              <!-- Injected via admin.js -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="med-manufacturer">Manufacturer</label>
+            <input type="text" id="med-manufacturer" placeholder="e.g. GSK, Abbott">
+          </div>
+        </div>
+
+        <div class="form-row form-row-3">
+          <div class="form-group">
+            <label for="med-price">Price (&#8377;) *</label>
+            <input type="number" id="med-price" step="0.5" min="0" required placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label for="med-stock">Stock Units *</label>
+            <input type="number" id="med-stock" min="0" required placeholder="0">
+          </div>
+          <div class="form-group">
+            <label for="med-dosage">Dosage Form</label>
+            <input type="text" id="med-dosage" placeholder="Tablet, Syrup, Gel">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="med-image">Image URL</label>
+          <input type="text" id="med-image" placeholder="/images/medicine-placeholder.svg">
+        </div>
+
+        <div class="form-group">
+          <label for="med-desc">Description</label>
+          <textarea id="med-desc" rows="3" placeholder="Clinical indications and dosage instructions..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label" style="font-weight: 600;">
+            <input type="checkbox" id="med-rx">
+            <span>Requires Doctor's Prescription (Rx restricted)</span>
+          </label>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px;">
+          <button type="button" class="btn-secondary" onclick="$('med-modal').close()">Cancel</button>
+          <button type="submit" id="med-submit-btn" class="btn-primary">Save Medicine</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
