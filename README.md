@@ -318,24 +318,5 @@ These are public, intentionally fictional demo accounts for localhost only. Do n
 
 ---
 
-## 🎓 BCA Viva Voce Questions & Answers
-
-**Q1: Why choose SQLite over MongoDB or MySQL for this project?**  
-> *Answer:* SQLite is serverless, zero-configuration, and stores the entire database in a single portable file (`pharmacy.db`). It provides full ACID compliance and atomic transactions, which are essential for e-commerce stock consistency without requiring a separate database server process.
-
-**Q2: How does the application prevent out-of-stock race conditions during checkout?**  
-> *Answer:* In `backend/routes/orders.js`, order creation is wrapped inside an atomic transaction (`db.exec('BEGIN TRANSACTION')`). The backend checks every cart item against live medicine stock (`SELECT stock FROM medicines WHERE id = ?`). If any item exceeds stock, the transaction throws an error, executes `ROLLBACK`, and returns HTTP 400 without deducting any stock.
-
-**Q3: How is prescription upload secured?**  
-> *Answer:* Prescription files are processed by `multer` with a file filter enforcing valid MIME types (`image/jpeg`, `image/png`, `application/pdf`) and a 5 MB file size limit. Files are saved in a protected `backend/uploads/` directory that is **not** exposed via Express static middleware. Access requires the `GET /api/prescriptions/:id/file` endpoint with JWT authentication verifying ownership or admin status.
-
-**Q4: How does dark mode work without page flicker?**  
-> *Answer:* Dark mode is managed by applying the `data-theme="dark"` attribute on `<html>` and the `.dark-theme` class on `<body>`. The user's selection is stored in `localStorage` under `'medicare_theme'` and read on initial page initialization.
-
-**Q5: How does the symptom search feature work?**  
-> *Answer:* Each medicine in SQLite contains a `keywords` text column holding comma-separated symptom tags (e.g. `fever, headache, body pain`). The catalogue query `GET /api/medicines?q=` queries `(m.name LIKE ? OR m.generic_name LIKE ? OR m.manufacturer LIKE ? OR m.keywords LIKE ?)`. When a match is found in keywords, the frontend displays a `🎯 Matches: <symptom>` badge and highlights the search term.
-
----
-
 ### Project Status: BCA demonstration project
 Developed for BCA Final-Year Capstone Demonstration.
